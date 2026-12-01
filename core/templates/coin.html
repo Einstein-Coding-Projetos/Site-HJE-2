@@ -186,11 +186,12 @@
                 {% if dias %}
                 <div class="coin-days">
                     {% for dia in dias %}
-                    <article class="coin-day coin-reveal" data-delay="{% cycle '0' '140' '280' %}">
+                    <article class="coin-day coin-reveal" data-delay="{% cycle '0' '140' '280' %}" data-dia="{{ forloop.counter0 }}">
                         <div class="coin-day__head"><h3 class="coin-day__n">Dia {{ dia.numero }}</h3><span class="coin-day__date">{{ dia.dia_semana_curto }} · {{ dia.data_curta }}</span></div>
                         <p class="coin-day__title">{{ dia.titulo }}</p>
                         <p class="coin-day__info"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>{{ dia.horario }}</p>
                         {% if dia.lugar %}<p class="coin-day__info coin-day__info--place"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z" /><circle cx="12" cy="10" r="2.4" /></svg>{{ dia.lugar }}</p>{% endif %}
+                        <a href="#agenda-d{{ dia.numero }}" class="coin-day__more" data-dia-link="{{ forloop.counter0 }}">Ver agenda<span aria-hidden="true"> →</span><span class="coin-sr"> do dia {{ dia.numero }}</span></a>
                     </article>
                     {% endfor %}
                 </div>
@@ -200,10 +201,10 @@
                 {% if dias %}
                 <div class="coin-reveal">
                     {% if dias|length > 1 %}
-                    <div class="coin-tabs" role="tablist" aria-label="Agenda por dia" style="--n: {{ dias|length }}">
+                    <div class="coin-tabs{% if dias|length > 4 %} coin-tabs--scroll{% endif %}" role="tablist" aria-label="Agenda por dia" style="--n: {{ dias|length }}">
                         <span class="coin-tabs__ind" aria-hidden="true"></span>
                         {% for dia in dias %}
-                        <button type="button" class="coin-tabs__tab" role="tab" id="tab-d{{ dia.numero }}" aria-controls="agenda-d{{ dia.numero }}" aria-selected="{% if forloop.first %}true{% else %}false{% endif %}"{% if not forloop.first %} tabindex="-1"{% endif %}>Dia {{ dia.numero|stringformat:"02d" }} · {{ dia.data_curta }}</button>
+                        <button type="button" class="coin-tabs__tab" role="tab" id="tab-d{{ dia.numero }}" aria-controls="agenda-d{{ dia.numero }}" aria-selected="{% if forloop.first %}true{% else %}false{% endif %}"{% if not forloop.first %} tabindex="-1"{% endif %}><span class="coin-tabs__day">Dia {{ dia.numero|stringformat:"02d" }}</span><span class="coin-tabs__date"><span class="coin-tabs__sep" aria-hidden="true"> · </span>{{ dia.data_curta }}</span></button>
                         {% endfor %}
                     </div>
                     {% endif %}
@@ -222,8 +223,9 @@
                                 <div class="coin-agenda__row{% if linha.tipo == 'intervalo' %} coin-agenda__row--break{% elif linha.tipo == 'destaque' %} coin-agenda__row--featured{% endif %}">
                                     <span class="coin-agenda__time">{{ linha.horario|time:"G\hi" }}</span>
                                     {% for celula in linha.celulas %}
-                                    <div{% if linha.inteira and dia.agenda.colunas %} class="coin-agenda__span"{% endif %}>
-                                        {% for sessao in celula %}
+                                    <div class="coin-agenda__cell{% if linha.inteira and dia.agenda.colunas %} coin-agenda__span{% endif %}{% if not celula.sessoes %} is-empty{% endif %}">
+                                        {% if celula.coluna and celula.sessoes %}<span class="coin-agenda__tag{% if celula.coluna.alt %} coin-agenda__tag--alt{% endif %}">{{ celula.coluna.trilha.nome }}</span>{% endif %}
+                                        {% for sessao in celula.sessoes %}
                                         <p class="coin-agenda__who">{{ sessao.titulo }}</p>
                                         {% if sessao.descricao or sessao.sala %}<p class="coin-agenda__what">{{ sessao.descricao }}{% if sessao.descricao and sessao.sala %} · {% endif %}{{ sessao.sala }}</p>{% endif %}
                                         {% endfor %}

@@ -143,85 +143,16 @@
 
         <main class="gestao-page">
             <section class="gestao-container">
-                <section class="org-chart" aria-label="Organograma Einstein Coding">
-                    <!-- Linhas SVG no fundo -->
-                    <svg class="org-lines" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
-                        <path d="M 800 200 L 800 305 L 970 305" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
-                        <path d="M 800 305 L 800 405" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
-                        <path d="M 255 405 L 1340 405" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
-                        <path d="M 255 405 L 255 500" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
-                        <path d="M 527 405 L 527 500" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
-                        <path d="M 800 405 L 800 500" fill="none" stroke="#ffffFF" stroke-width="3" stroke-linecap="round"/>
-                        <path d="M 1072 405 L 1072 500" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
-                        <path d="M 1340 405 L 1340 500" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
-                    </svg>
-
-                    <!-- PRESIDENTE -->
-                    <div class="person p-presidente">
-                        <img class="avatar" src="{% static 'imgs/fotosatualizadasgestao/andré.JPG' %}" alt="André Miyake">
-                        <div class="card">
-                            <p class="name">ANDRÉ MIYAKE</p>
-                            <p class="role">PRESIDENTE</p>
-                            <p class="phone">11 98714-1260</p>
-                        </div>
-                    </div>
-
-                    <!-- VICE -->
-                    <div class="person p-vice">
-                        <img class="avatar" src="{% static 'imgs/fotosatualizadasgestao/DSCN5844.JPG' %}" alt="Rafael Sender">
-                        <div class="card">
-                            <p class="name">RAFAEL SENDER</p>
-                            <p class="role">VICE PRESIDENTE</p>
-                            <p class="phone">11 96500-8273</p>
-                        </div>
-                    </div>
-
-                    <!-- DIRETORES -->
-                    <div class="person p-dir1">
-                        <img class="avatar" src="{% static 'imgs/fotosatualizadasgestao/bianca.JPG' %}" alt="Bianca Peixoto">
-                        <div class="card">
-                            <p class="name">BIANCA PEIXOTO</p>
-                            <p class="role">DIRETORA DE MARKETING</p>
-                            <p class="phone">11 95281-7886</p>
-                        </div>
-                    </div>
-
-                    <div class="person p-dir2">
-                        <img class="avatar" src="{% static 'imgs/fotosatualizadasgestao/tempImageaDlOE1.jpg' %}" alt="Matheus Busnardo">
-                        <div class="card">
-                            <p class="name">MATHEUS MOTA B.</p>
-                            <p class="role">DIRETOR DE RH</p>
-                            <p class="phone">11 94260-2005</p>
-                        </div>
-                    </div>
-
-                    <div class="person p-dir3">
-                        <img class="avatar" src="{% static 'imgs/fotosatualizadasgestao/DSCN5861.JPG' %}" alt="Thomaz Arruda">
-                        <div class="card">
-                            <p class="name">THOMAZ ARRUDA</p>
-                            <p class="role">DIRETOR ADMINISTRATIVO</p>
-                            <p class="phone">11 98762-6919</p>
-                        </div>
-                    </div>
-
-                    <div class="person p-dir4">
-                        <img class="avatar" src="{% static 'imgs/fotosatualizadasgestao/DSCN5860.JPG' %}" alt="Rafael Fernandez">
-                        <div class="card">
-                            <p class="name">RAFAEL FERNANDEZ</p>
-                            <p class="role">DIRETOR DO CÓDIGO SOCIAL</p>
-                            <p class="phone">11 96319-5225</p>
-                        </div>
-                    </div>
-
-                    <div class="person p-dir5">
-                        <img class="avatar" src="{% static 'imgs/fotosatualizadasgestao/DSCN5895.JPG' %}" alt="Henrique Martins">
-                        <div class="card">
-                            <p class="name">HENRIQUE MARTINS</p>
-                            <p class="role">DIRETOR DE PROJETOS</p>
-                            <p class="phone">11 99897-2005</p>
-                        </div>
-                    </div>
-
+                <!-- os cargos vêm do admin (Organograma da gestão); a árvore e as linhas
+                     se montam sozinhas a partir de quem responde a quem -->
+                <section class="org-chart org-chart--tree" aria-label="Organograma Einstein Coding">
+                    {% if organograma %}
+                    <ul class="org-tree">
+                        {% for no in organograma %}
+                        <li>{% include "gestao_org_no.html" with no=no %}</li>
+                        {% endfor %}
+                    </ul>
+                    {% endif %}
                 </section>
             </section>
         </main>

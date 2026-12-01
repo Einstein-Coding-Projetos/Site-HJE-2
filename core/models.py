@@ -183,6 +183,42 @@ class TeamMember(models.Model):
     def __str__(self):
         return self.name
         
+class CargoGestao(models.Model):
+    """Um quadro do organograma da página Gestão. A hierarquia vem do campo
+    "Responde a": quem não responde a ninguém fica no topo."""
+    cargo = models.CharField("Cargo", max_length=100, help_text='Ex.: "Diretora de Projetos"')
+    nome = models.CharField("Nome", max_length=100, blank=True, help_text='Em branco, aparece "A definir".')
+    telefone = models.CharField("Telefone", max_length=30, blank=True)
+    foto = models.ImageField("Foto", upload_to='gestao/', blank=True, null=True)
+    superior = models.ForeignKey(
+        'self', on_delete=models.SET_NULL, null=True, blank=True, related_name='subordinados',
+        verbose_name="Responde a", help_text="Deixe em branco para o topo do organograma (presidência).")
+    ordem = models.PositiveSmallIntegerField("Ordem", default=0, help_text="Ordem da esquerda para a direita entre quem responde à mesma pessoa.")
+    ativo = models.BooleanField("Exibir no organograma", default=True)
+
+    class Meta:
+        verbose_name = "Cargo do organograma"
+        verbose_name_plural = "Organograma da gestão"
+        ordering = ['ordem', 'id']
+
+    def __str__(self):
+        return f"{self.cargo} · {self.nome or 'A definir'}"
+
+    @property
+    def iniciais(self):
+        partes = self.nome.split()
+        if not partes:
+            return '?'
+        return (partes[0][0] + (partes[-1][0] if len(partes) > 1 else '')).upper()
+
+    def clean(self):
+        # impede ciclos: ninguém pode responder a si mesmo nem a um subordinado seu
+        chefe = self.superior
+        while chefe is not None:
+            if self.pk and chefe.pk == self.pk:
+                raise ValidationError({'superior': "Esse cargo não pode responder a ele mesmo nem a um subordinado dele."})
+            chefe = chefe.superior
+
 class Eventos(models.Model):
     title = models.CharField("Título", max_length=200)
     summary = models.TextField("Resumo", max_length=550)

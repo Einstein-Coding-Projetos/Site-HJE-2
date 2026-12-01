@@ -1,5 +1,5 @@
 from django.shortcuts import render, get_object_or_404
-from .models import News, Project, CodigoSocialCard, HealthcareJuniorCard, Product, TeamMember, Eventos, CodigoSocialFoto, PalestranteCoin, PatrocinadorCoin, HackathonCoin, EdicaoCoin
+from .models import News, Project, CodigoSocialCard, HealthcareJuniorCard, Product, TeamMember, Eventos, CodigoSocialFoto, PalestranteCoin, PatrocinadorCoin, HackathonCoin, EdicaoCoin, CargoGestao
 from django.db.models import Q
 
 def home(request):
@@ -72,14 +72,32 @@ def codigo_loja(request):
     })
 
 
-def gestao(request):
-    members = TeamMember.objects.all();
-    
-    context = {
-        'members': members
-    };
+def _organograma():
+    """Árvore de cargos ativos: [cargo com .filhos = [cargo com .filhos…], …].
+    Quem não tem superior ativo vai para o topo."""
+    cargos = list(CargoGestao.objects.filter(ativo=True).order_by('ordem', 'id'))
+    ids = {c.id for c in cargos}
+    for c in cargos:
+        c.filhos = []
+    por_id = {c.id: c for c in cargos}
+    topo = []
+    for c in cargos:
+        if c.superior_id in ids and c.superior_id != c.id:
+            por_id[c.superior_id].filhos.append(c)
+        else:
+            topo.append(c)
+    return topo
 
-    return render(request, 'gestao.html', context);
+
+def gestao(request):
+    members = TeamMember.objects.all()
+
+    context = {
+        'members': members,
+        'organograma': _organograma(),
+    }
+
+    return render(request, 'gestao.html', context)
 
 def codigo_social(request):
     # Agora puxa os cards ativos e as fotos
@@ -103,6 +121,7 @@ def _agenda_do_dia(dia, alt_trilha):
             trilhas.append(s.trilha)
     trilhas.sort(key=lambda t: (t.ordem, t.id))
     colunas = trilhas if len(trilhas) > 1 else []
+    cols = [{'trilha': t, 'alt': alt_trilha.get(t.id, False)} for t in colunas]
 
     horarios = []
     for s in sessoes:
@@ -116,9 +135,10 @@ def _agenda_do_dia(dia, alt_trilha):
         por_trilha = [s for s in do_horario if colunas and s.trilha is not None]
         grupos = []
         if gerais:
-            grupos.append({'inteira': True, 'celulas': [gerais], 'sessoes': gerais})
+            grupos.append({'inteira': True, 'celulas': [{'sessoes': gerais, 'coluna': None}], 'sessoes': gerais})
         if por_trilha:
-            celulas = [[s for s in por_trilha if s.trilha_id == t.id] for t in colunas]
+            # cada célula sabe a sua trilha: no celular a agenda vira lista e mostra o nome dela
+            celulas = [{'sessoes': [s for s in por_trilha if s.trilha_id == c['trilha'].id], 'coluna': c} for c in cols]
             grupos.append({'inteira': False, 'celulas': celulas, 'sessoes': por_trilha})
         for g in grupos:
             tipos = {s.tipo for s in g['sessoes']}
@@ -127,7 +147,7 @@ def _agenda_do_dia(dia, alt_trilha):
             linhas.append(g)
 
     return {
-        'colunas': [{'trilha': t, 'alt': alt_trilha.get(t.id, False)} for t in colunas],
+        'colunas': cols,
         'linhas': linhas,
     }
 

@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import PalestranteCoin, PatrocinadorCoin, HackathonCoin
+from .models import PalestranteCoin, PatrocinadorCoin, HackathonCoin, CargoGestao
 from .models import EdicaoCoin, ObjetivoCoin, TrilhaCoin, LocalCoin, DiaCoin, SessaoCoin, AgradecimentoCoin
 from .models import News, Project, CodigoSocialCard, HealthcareJuniorCard, Product, TeamMember, Eventos, CodigoSocialFoto
 from django import forms
@@ -33,6 +33,14 @@ class ProductAdmin(admin.ModelAdmin):
     list_display = ('title', 'price', 'is_active', 'created_at')
     list_filter = ('is_active',)
     search_fields = ('title', 'description')
+
+@admin.register(CargoGestao)
+class CargoGestaoAdmin(admin.ModelAdmin):
+    list_display = ('cargo', 'nome', 'superior', 'ordem', 'ativo')
+    list_editable = ('ordem', 'ativo')
+    list_filter = ('ativo',)
+    fields = ('cargo', 'nome', 'telefone', 'foto', 'superior', 'ordem', 'ativo')
+
 
 @admin.register(TeamMember)
 class TeamMemberAdmin(admin.ModelAdmin):

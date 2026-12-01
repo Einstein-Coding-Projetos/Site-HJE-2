@@ -130,6 +130,8 @@
     }
 
     /* ---------- Cursor e clique nas seções ---------- */
+    var NO_RIPPLE = 'a, button, input, select, textarea, label, [role="tab"], [role="tablist"], .coin-agenda-scroll, ' +
+        '.coin-day, .coin-track, .coin-speaker, .coin-sponsor, .coin-hack, .coin-about__panel';
     var mouse = { x: 0, y: 0 };
     document.addEventListener('pointermove', function (e) {
         mouse.x = e.clientX / window.innerWidth - 0.5;
@@ -151,9 +153,12 @@
             own.forEach(function (w) { w.offT = 0; });
         });
 
-        // clique: anel + puxão nas ondas em direção ao ponto
+        // clique: anel + puxão nas ondas em direção ao ponto. Só no fundo: em
+        // botões, links, abas, cartões e na agenda o toque é para usar a coisa,
+        // não para disparar a animação (no celular isso confundia)
         sec.addEventListener('pointerdown', function (e) {
             if (reduce || e.button > 0) return;
+            if (e.target.closest(NO_RIPPLE)) return;
             var r = sec.getBoundingClientRect();
             for (var n = 0; n < 2; n++) {
                 var ring = document.createElement('span');
@@ -284,6 +289,17 @@
         });
     });
     tabs.slice(1).forEach(function (t) { document.getElementById(t.getAttribute('aria-controls')).hidden = true; });
+
+    // cartão do dia: abre a agenda daquele dia e rola até ela
+    $$('[data-dia-link]').forEach(function (a) {
+        a.addEventListener('click', function (e) {
+            var i = Number(a.getAttribute('data-dia-link'));
+            if (!tabs[i]) return;                       // um dia só: o link âncora já resolve
+            e.preventDefault();
+            pick(i);
+            (tabsBox || tabs[i]).scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+        });
+    });
 
     /* ---------- Link ativo na navegação ---------- */
     if (canIO) {

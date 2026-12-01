@@ -95,10 +95,11 @@ class AgendaCoinTests(TestCase):
         self.assertEqual([c['alt'] for c in agenda['colunas']], [False, True, False])
         nove, dez, onze = agenda['linhas']
         self.assertFalse(nove['inteira'])
-        self.assertEqual([len(c) for c in nove['celulas']], [1, 0, 1])
+        self.assertEqual([len(c['sessoes']) for c in nove['celulas']], [1, 0, 1])
+        self.assertEqual(nove['celulas'][2]['coluna']['trilha'].nome, 'T3')
         self.assertTrue(dez['inteira'])
         self.assertEqual(dez['tipo'], 'intervalo')
-        self.assertEqual([len(c) for c in onze['celulas']], [0, 1, 0])
+        self.assertEqual([len(c['sessoes']) for c in onze['celulas']], [0, 1, 0])
 
     def test_uma_trilha_so_nao_vira_coluna(self):
         self.sessao(time(9), self.t1)
@@ -182,3 +183,46 @@ class AdminCoinTests(TestCase):
         html = self.client.get(reverse('admin:core_diacoin_change', args=[ed.dias.first().pk])).content.decode()
         self.assertIn('Trilha 1 · Med', html)
         self.assertNotIn('Trilha de outra edição', html)
+
+
+class OrganogramaTests(TestCase):
+    """A migração 0029 cadastra a gestão nova; a página monta a árvore a partir dela."""
+
+    def test_arvore_da_gestao_nova(self):
+        from .views import _organograma
+        topo = _organograma()
+        self.assertEqual([c.nome for c in topo], ['Helena Carneiro'])
+        diretorias = topo[0].filhos
+        self.assertEqual([c.cargo for c in diretorias],
+                         ['Diretora de Marketing', 'Diretora de RH', 'Diretora Administrativa', 'Diretora de Projetos'])
+        self.assertEqual([c.cargo for c in diretorias[3].filhos], ['Coordenação Acadêmica'])
+
+    def test_pagina_gestao(self):
+        html = self.client.get(reverse('gestao')).content.decode()
+        self.assertIn('Helena Carneiro', html)
+        self.assertIn('Joana Mascarenhas', html)
+        self.assertIn('Coordenação Acadêmica', html)
+        self.assertIn('A definir', html)
+        self.assertNotIn('VICE PRESIDENTE', html)
+        self.assertNotIn('CÓDIGO SOCIAL</p>', html)
+
+    def test_cargo_inativo_some_e_subordinado_sobe(self):
+        from .models import CargoGestao
+        CargoGestao.objects.filter(cargo='Diretora de Projetos').update(ativo=False)
+        html = self.client.get(reverse('gestao')).content.decode()
+        self.assertNotIn('Joana Mascarenhas', html)
+        self.assertIn('Coordenação Acadêmica', html)
+
+    def test_nao_pode_responder_a_subordinado(self):
+        from django.core.exceptions import ValidationError
+        from .models import CargoGestao
+        pres = CargoGestao.objects.get(cargo='Presidente')
+        pres.superior = CargoGestao.objects.get(cargo='Coordenação Acadêmica')
+        with self.assertRaises(ValidationError):
+            pres.full_clean()
+
+    def test_admin_do_organograma_abre(self):
+        user = get_user_model().objects.create_superuser('adm', 'adm@example.com', 'x')
+        self.client.force_login(user)
+        self.assertEqual(self.client.get(reverse('admin:core_cargogestao_changelist')).status_code, 200)
+        self.assertEqual(self.client.get(reverse('admin:core_cargogestao_add')).status_code, 200)

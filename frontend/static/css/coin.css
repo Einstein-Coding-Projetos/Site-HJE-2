@@ -1225,6 +1225,45 @@ html:not(.js) [data-theme="ink"] {
     stroke-linejoin: round;
 }
 
+.coin-day__more {
+    margin-top: auto;
+    padding-top: 6px;
+    font-family: var(--font-heading);
+    font-size: 0.6875rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    text-decoration: none;
+    color: var(--heading);
+    touch-action: manipulation;
+}
+
+.coin-day__more::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+}
+
+.coin-day__more span[aria-hidden] {
+    display: inline-block;
+    transition: transform 500ms var(--ease-out);
+}
+
+.coin-day:hover .coin-day__more span[aria-hidden] {
+    transform: translateX(4px);
+}
+
+/* só para leitores de tela */
+.coin-sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
 .coin-note {
     margin: 40px 0 0;
     text-align: center;
@@ -1240,15 +1279,19 @@ html:not(.js) [data-theme="ink"] {
 .coin-tabs {
     position: relative;
     display: grid;
-    grid-template-columns: repeat(var(--n, 3), minmax(104px, 1fr));
+    grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr));
     max-width: min(100%, calc(var(--n, 3) * 214px));
-    overflow-x: auto;
-    scrollbar-width: none;
     margin: 72px auto 28px;
     padding: 6px;
     border-radius: var(--radius-pill);
     background: color-mix(in srgb, var(--fg) 8%, transparent);
     box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--fg) 18%, transparent);
+}
+
+.coin-tabs--scroll {
+    grid-template-columns: repeat(var(--n, 3), minmax(104px, 1fr));
+    overflow-x: auto;
+    scrollbar-width: none;
 }
 
 .coin-tabs__ind {
@@ -1369,8 +1412,11 @@ html:not(.js) [data-theme="ink"] {
     border-top: 1px solid rgba(12, 12, 20, 0.07);
 }
 
-.coin-agenda__row:not(.coin-agenda__row--head):hover {
-    background: #f7f6ff;
+/* realce ao passar o mouse; só com mouse (no toque ele "grudava" na linha) */
+@media (hover: hover) {
+    .coin-agenda__row:not(.coin-agenda__row--head):not(.coin-agenda__row--break):not(.coin-agenda__row--featured):hover {
+        background: #f7f6ff;
+    }
 }
 
 .coin-agenda__row--head {
@@ -1446,6 +1492,30 @@ html:not(.js) [data-theme="ink"] {
     height: 6px;
     border-radius: 50%;
     background: currentColor;
+}
+
+.coin-agenda__tag {
+    display: none;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 6px;
+    font-family: var(--font-heading);
+    font-size: 0.625rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--violet-500);
+}
+
+.coin-agenda__tag::before {
+    content: "";
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+}
+
+.coin-agenda__tag--alt {
+    color: var(--cobalt-500);
 }
 
 .coin-agenda__pill--alt {
@@ -2113,8 +2183,64 @@ html:not(.js) [data-theme="ink"] {
         letter-spacing: 0.04em;
     }
 
-    .coin-agenda__row {
-        padding: 14px 20px;
+    /* abas: "Dia 01" em cima e a data embaixo, sem rolar para o lado */
+    .coin-tabs__tab {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 2px;
+        line-height: 1.2;
+    }
+
+    .coin-tabs__sep {
+        display: none;
+    }
+
+    .coin-tabs__date {
+        font-size: 0.5625rem;
+        opacity: 0.75;
+    }
+
+    /* agenda vira lista: horário em cima, sessões embaixo, a trilha escrita em cada uma */
+    .coin-agenda-scroll {
+        overflow: hidden;
+    }
+
+    .coin-agenda,
+    .coin-agenda--tracks {
+        min-width: 0;
+    }
+
+    .coin-agenda__row,
+    .coin-agenda--tracks .coin-agenda__row {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 8px;
+        padding: 16px 20px;
+    }
+
+    .coin-agenda__row--head {
+        display: none;
+    }
+
+    .coin-agenda__row--head + .coin-agenda__row {
+        border-top: 0;
+    }
+
+    .coin-agenda__span {
+        grid-column: auto;
+    }
+
+    .coin-agenda__cell.is-empty {
+        display: none;
+    }
+
+    .coin-agenda--tracks .coin-agenda__cell:not(.coin-agenda__span) + .coin-agenda__cell {
+        padding-top: 10px;
+        border-top: 1px dashed rgba(12, 12, 20, 0.1);
+    }
+
+    .coin-agenda__tag {
+        display: flex;
     }
 
     .coin-interlude {
