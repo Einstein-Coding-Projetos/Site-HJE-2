@@ -4,200 +4,515 @@
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>CoIn - Semana da Inteligência Artificial | HealthTech Júnior Einstein</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Teko:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="{% static 'css/style.css' %}">
-    <link rel="stylesheet" href="{% static 'css/coin.css' %}">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#1d27b4">
+    {% if edicao %}
+    <meta name="description" content="CognitoIn: {{ edicao.subtitulo }}.{% if edicao.periodo %} {{ edicao.periodo|capfirst }}.{% endif %}{% if edicao.realizacao %} Uma realização {{ edicao.realizacao }}.{% endif %}">
+    <title>CognitoIn {{ edicao.ano }} · {{ edicao.subtitulo }}</title>
+    {% else %}
+    <title>CognitoIn</title>
+    {% endif %}
     <link rel="shortcut icon" type="image/x-icon" href="{% static 'imgs/HJE2.ico' %}">
-    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <link rel="preload" href="{% static 'fonts/SackersGothic.ttf' %}" as="font" type="font/ttf" crossorigin>
+    <link rel="stylesheet" href="{% static 'css/coin.css' %}">
+    <script>document.documentElement.classList.add('js');</script>
 </head>
 
-<body style="background: var(--coin-dark-blue);">
+<body>
+    <a href="#conteudo" class="coin-skip">Pular para o conteúdo</a>
+    <div class="coin-progress" aria-hidden="true"></div>
+    <div class="coin-aurora" aria-hidden="true"><span></span><span></span></div>
 
-    <!-- HEADER COIN -->
-    <header id="desktop-original-header" class="navbar coin-navbar">
-        <nav class="navbar-links coin-navbar-links left">
-            <a href="{% url 'home' %}">HJE</a>
-        </nav>
-        <div class="navbar-center">
-            <a href="{% url 'coin_page' %}" class="brand coin-navbar-brand">
-                <img src="{% static 'imgs/coin-logo.png' %}" alt="CoIn" class="coin-navbar-logo">
-            </a>
-        </div>
-        <nav class="navbar-links coin-navbar-links right">
-            <a href="#cronograma">Palestrantes</a>
-            <a href="#patrocinadores">Patrocinadores</a>
-            <a href="#hackathons">Hackathons</a>
-        </nav>
+    <header class="coin-nav" id="coin-nav">
+        <a href="#inicio" class="coin-nav__logo" aria-label="CognitoIn, início">
+            <img src="{% static 'imgs/coin-logo-alpha.png' %}" alt="" width="394" height="186" class="coin-nav__logo-sun">
+            <img src="{% static 'imgs/coin-logo-cobalto.png' %}" alt="" width="394" height="186" class="coin-nav__logo-cobalt">
+        </a>
+        <button type="button" class="coin-nav__toggle" aria-expanded="false" aria-controls="coin-links">Menu</button>
+        <ul class="coin-nav__links" id="coin-links">
+            {% if edicao %}<li><a href="#sobre">Sobre</a></li>{% endif %}
+            {% if edicao.objetivos.all %}<li><a href="#objetivos">Objetivos</a></li>{% endif %}
+            {% if dias or trilhas %}<li><a href="#programacao">Programação</a></li>{% endif %}
+            <li><a href="#palestrantes">Palestrantes</a></li>
+            <li><a href="#agradecimentos">Patrocinadores</a></li>
+            <li><a href="#hackathons">Hackathons</a></li>
+            <li><a href="{% url 'home' %}">Site HJE</a></li>
+            <li><a href="#comunidade" class="coin-btn coin-btn--sun coin-btn--sm">Comunidade</a></li>
+        </ul>
     </header>
+    <!-- no computador o menu se recolhe ao rolar; esta aba (ou o topo da tela) traz ele de volta -->
+    <button type="button" class="coin-navtab" aria-label="Mostrar menu" aria-controls="coin-nav">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 9.5l6 6 6-6" /></svg>
+    </button>
 
-    <div class="coin-theme">
-        <section class="coin-hero">
-            <div class="coin-hero-bg"></div>
-            <img src="{% static 'imgs/coin-waves.png' %}" alt="" class="coin-hero-waves" aria-hidden="true">
-            <div class="coin-hero-content" data-aos="zoom-in">
-                <img src="{% static 'imgs/logo-cognito.png' %}" alt="CognitoIn" class="coin-hero-image">
-                <a href="#cronograma" class="coin-cta coin-cta-button">Ver Palestrantes</a>
+    <main id="conteudo" class="coin-page">
+
+        <!-- ================= HERO ================= -->
+        <!-- o globo respira, solta grãos que sobem devagar e desce mais devagar
+             que a página na rolagem (ver coin.js) -->
+        <section id="inicio" class="coin-hero" data-fx="hero" data-theme="cobalt" data-field aria-labelledby="hero-title">
+          <div class="coin-hero__stage">
+            <div class="coin-orb-stage" aria-hidden="true">
+                <div class="coin-orb">
+                    <div class="coin-orb__move" data-fx="orb">
+                        <svg viewBox="0 0 400 400" focusable="false">
+                            <defs>
+                                <radialGradient id="orbH-edge" cx="50%" cy="50%" r="50%">
+                                    <stop offset="0" stop-color="#000" stop-opacity="0" />
+                                    <stop offset="0.74" stop-color="#000" stop-opacity="0.14" />
+                                    <stop offset="0.94" stop-color="#000" stop-opacity="0.9" />
+                                    <stop offset="1" stop-color="#000" stop-opacity="0" />
+                                </radialGradient>
+                                <radialGradient id="orbH-core" cx="50%" cy="50%" r="50%">
+                                    <stop offset="0" stop-color="#fff" stop-opacity="0.3" />
+                                    <stop offset="0.86" stop-color="#fff" stop-opacity="0.3" />
+                                    <stop offset="1" stop-color="#fff" stop-opacity="0" />
+                                </radialGradient>
+                                <filter id="orbH-fe" x="0" y="0" width="400" height="400" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+                                    <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="7" result="n" />
+                                    <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1 0 0 0 0" result="na" />
+                                    <feComposite in="SourceAlpha" in2="na" operator="arithmetic" k1="0" k2="1" k3="0.6" k4="-0.3" result="mix" />
+                                    <feComponentTransfer in="mix" result="mask"><feFuncA type="discrete" tableValues="0 1" /></feComponentTransfer>
+                                    <feFlood flood-color="#f6df78" result="c" />
+                                    <feComposite in="c" in2="mask" operator="in" />
+                                </filter>
+                            </defs>
+                            <circle cx="200" cy="200" r="200" fill="url(#orbH-edge)" filter="url(#orbH-fe)" />
+                            <circle cx="200" cy="200" r="192" fill="url(#orbH-core)" />
+                        </svg>
+                        <div class="coin-dust" data-fx="dust"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="coin-hero__content" data-fx="heroContent">
+                {% if edicao %}<p class="coin-kicker coin-hero__kicker coin-reveal">{{ edicao.numero }}ª edição{% if edicao.periodo %} · {{ edicao.periodo }}{% endif %}</p>{% endif %}
+                <h1 id="hero-title" class="coin-hero__title coin-reveal" data-delay="140">
+                    <img src="{% static 'imgs/cognito-wordmark-sol.png' %}" alt="CognitoIn" width="612" height="151" fetchpriority="high">
+                </h1>
+                {% if edicao %}
+                <p class="coin-hero__tagline coin-reveal" data-delay="280">{{ edicao.tema }}</p>
+                <p class="coin-hero__sub coin-reveal" data-delay="400">{{ edicao.subtitulo }}</p>
+                {% endif %}
+                {% if dias or trilhas %}
+                <div class="coin-hero__actions coin-reveal" data-delay="540">
+                    <a href="#programacao" class="coin-btn coin-btn--sun">Ver programação</a>
+                    {% if trilhas %}<a href="#trilhas" class="coin-btn coin-btn--ghost">Conheça as trilha{{ trilhas|length|pluralize }}</a>{% endif %}
+                </div>
+                {% endif %}
+            </div>
+            <a href="#sobre" class="coin-cue" data-fx="cue" aria-label="Rolar para a próxima seção"><span></span></a>
+          </div>
+        </section>
+
+        {% if edicao %}
+        <!-- ================= BOAS-VINDAS (branco) ================= -->
+        <section id="sobre" class="coin-section" data-theme="paper" data-field aria-labelledby="sobre-title">
+            <svg class="coin-waves coin-field" data-wave="f-about" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true" focusable="false"></svg>
+            <header class="coin-band coin-band--center coin-reveal">
+                <h2 id="sobre-title" class="coin-band__title">Boas-vindas à {{ edicao.numero }}ª edição</h2>
+            </header>
+            <div class="coin-wrap coin-about">
+                <p class="coin-about__text coin-reveal">{{ edicao.boas_vindas_html }}</p>
+                <div class="coin-about__panel coin-reveal" data-delay="160">
+                    <svg class="coin-waves" data-wave="sb" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true" focusable="false"></svg>
+                    <svg class="coin-waves" data-wave="st" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true" focusable="false"></svg>
+                    <div class="coin-about__mark">
+                        <img src="{% static 'imgs/coin-logo-alpha.png' %}" alt="" width="394" height="186">
+                    </div>
+                </div>
             </div>
         </section>
 
-        <section class="coin-section coin-intro-section" data-aos="fade-up">
-            <p class="coin-section-kicker">Inteligência artificial aplicada à saúde</p>
-            <h2 class="coin-section-title">A Semana da IA na Saude</h2>
-            <p class="coin-section-text">
-                A Semana da Inteligência Artificial (CoIn) reúne especialistas da intersecção entre tecnologia e saúde
-                para
-                discutir inovação, desafios e o futuro da medicina apoiada por dados.
-            </p>
-            <div class="coin-feature-grid">
-                <article class="coin-feature-card">
-                    <span class="coin-feature-icon">01</span>
-                    <h3>Inovação</h3>
-                    <p>Conversas sobre novas soluções digitais, pesquisa aplicada e tecnologias emergentes.</p>
+        {% with objetivos=edicao.objetivos.all %}{% if objetivos %}
+        <!-- ================= OBJETIVOS (azul) ================= -->
+        <section id="objetivos" class="coin-section" data-theme="cobalt" data-field aria-labelledby="objetivos-title">
+            <svg class="coin-waves coin-field" data-wave="f-obj" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true" focusable="false"></svg>
+            <header class="coin-band coin-reveal">
+                <div>
+                    <h2 id="objetivos-title" class="coin-band__title">Objetivos do evento</h2>
+                    {% if edicao.objetivos_intro %}<p class="coin-band__sub">{{ edicao.objetivos_intro }}</p>{% endif %}
+                </div>
+                <img src="{% static 'imgs/coin-logo-alpha.png' %}" alt="" width="394" height="186" class="coin-band__logo">
+            </header>
+            <div class="coin-wrap coin-grid-3">
+                {% for objetivo in objetivos %}
+                <article class="coin-pillar coin-reveal" data-delay="{% cycle '0' '140' '280' %}">
+                    <span class="coin-pillar__num" aria-hidden="true">{{ forloop.counter|stringformat:"02d" }}</span>
+                    <h3 class="coin-pillar__title">{{ objetivo.titulo }}</h3>
+                    <p class="coin-pillar__text">{{ objetivo.texto }}</p>
                 </article>
-                <article class="coin-feature-card">
-                    <span class="coin-feature-icon">02</span>
-                    <h3>Saúde</h3>
-                    <p>Debates sobre impacto clínico, cuidado centrado no paciente e uso responsável de dados.</p>
-                </article>
-                <article class="coin-feature-card">
-                    <span class="coin-feature-icon">03</span>
-                    <h3>Conexão</h3>
-                    <p>Um encontro para aproximar estudantes, profissionais, empresas e pesquisadores.</p>
-                </article>
+                {% endfor %}
+            </div>
+        </section>
+        {% endif %}{% endwith %}
+
+        <!-- ================= INTERLÚDIO: o tema se acende com a rolagem ================= -->
+        <section class="coin-interlude coin-interlude--quote" data-theme="ink" data-field aria-label="Tema da edição">
+            <div class="coin-interlude__stage">
+                <svg class="coin-waves coin-field" data-wave="f-quote" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true" focusable="false"></svg>
+                <p class="coin-kicker coin-interlude__kicker">Tema da {{ edicao.numero }}ª edição</p>
+                <p class="coin-scrollquote" data-scrollquote>{{ edicao.tema }}</p>
+            </div>
+        </section>
+        {% endif %}
+
+        {% if dias or trilhas %}
+        <!-- ================= PROGRAMAÇÃO (amarelo) ================= -->
+        <!-- tudo aqui vem do admin: Edições CoIn (trilhas e dias) e a agenda de cada dia -->
+        <section id="programacao" class="coin-section" data-theme="sun" data-field aria-labelledby="programacao-title">
+            <svg class="coin-waves coin-field" data-wave="f-prog" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true" focusable="false"></svg>
+            <header class="coin-band coin-reveal" id="trilhas">
+                <div>
+                    <h2 id="programacao-title" class="coin-band__title">Programação</h2>
+                    {% if edicao.resumo_programacao %}<p class="coin-band__sub">{{ edicao.resumo_programacao }}</p>{% endif %}
+                </div>
+                <img src="{% static 'imgs/coin-logo-cobalto.png' %}" alt="" width="394" height="186" class="coin-band__logo">
+            </header>
+            <div class="coin-wrap" style="max-width:1160px">
+                {% if trilhas %}
+                <div class="coin-tracks">
+                    {% for trilha in trilhas %}
+                    <article class="coin-track{% if trilha.alt %} coin-track--alt{% endif %} coin-reveal" data-delay="{% cycle '0' '160' %}">
+                        <h3 class="coin-track__name">{{ trilha.nome }}</h3>
+                        <p class="coin-track__theme">{{ trilha.tema }}</p>
+                        {% if trilha.pergunta %}<p class="coin-track__quote">“{{ trilha.pergunta }}”</p>{% endif %}
+                        {% if trilha.descricao %}<p class="coin-track__text">{{ trilha.descricao }}</p>{% endif %}
+                    </article>
+                    {% endfor %}
+                </div>
+                {% endif %}
+
+                {% if dias %}
+                <div class="coin-days">
+                    {% for dia in dias %}
+                    <article class="coin-day coin-reveal" data-delay="{% cycle '0' '140' '280' %}">
+                        <div class="coin-day__head"><h3 class="coin-day__n">Dia {{ dia.numero }}</h3><span class="coin-day__date">{{ dia.dia_semana_curto }} · {{ dia.data_curta }}</span></div>
+                        <p class="coin-day__title">{{ dia.titulo }}</p>
+                        <p class="coin-day__info"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></svg>{{ dia.horario }}</p>
+                        {% if dia.lugar %}<p class="coin-day__info coin-day__info--place"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11z" /><circle cx="12" cy="10" r="2.4" /></svg>{{ dia.lugar }}</p>{% endif %}
+                    </article>
+                    {% endfor %}
+                </div>
+                {% endif %}
+                {% if edicao.programacao_nota %}<p class="coin-note">{{ edicao.programacao_nota }}</p>{% endif %}
+
+                {% if dias %}
+                <div class="coin-reveal">
+                    {% if dias|length > 1 %}
+                    <div class="coin-tabs" role="tablist" aria-label="Agenda por dia" style="--n: {{ dias|length }}">
+                        <span class="coin-tabs__ind" aria-hidden="true"></span>
+                        {% for dia in dias %}
+                        <button type="button" class="coin-tabs__tab" role="tab" id="tab-d{{ dia.numero }}" aria-controls="agenda-d{{ dia.numero }}" aria-selected="{% if forloop.first %}true{% else %}false{% endif %}"{% if not forloop.first %} tabindex="-1"{% endif %}>Dia {{ dia.numero|stringformat:"02d" }} · {{ dia.data_curta }}</button>
+                        {% endfor %}
+                    </div>
+                    {% endif %}
+
+                    {% for dia in dias %}
+                    <div class="coin-agenda-panel"{% if dias|length > 1 %} role="tabpanel" aria-labelledby="tab-d{{ dia.numero }}"{% endif %} id="agenda-d{{ dia.numero }}">
+                        <h3 class="coin-agenda__heading">Dia {{ dia.numero|stringformat:"02d" }} · {{ dia.dia_semana }}, {{ dia.data_curta }}</h3>
+                        <p class="coin-agenda__sub">{{ dia.titulo }}{% if dia.lugar %} · {{ dia.lugar }}{% endif %}</p>
+                        {% if dia.agenda.linhas %}
+                        <div class="coin-agenda-scroll">
+                            <div class="coin-agenda{% if dia.agenda.colunas %} coin-agenda--tracks{% endif %}"{% if dia.agenda.colunas %} style="--cols: {{ dia.agenda.colunas|length }}"{% endif %}>
+                                {% if dia.agenda.colunas %}
+                                <div class="coin-agenda__row coin-agenda__row--head"><span></span>{% for c in dia.agenda.colunas %}<span class="coin-agenda__pill{% if c.alt %} coin-agenda__pill--alt{% endif %}">{{ c.trilha.nome }}</span>{% endfor %}</div>
+                                {% endif %}
+                                {% for linha in dia.agenda.linhas %}
+                                <div class="coin-agenda__row{% if linha.tipo == 'intervalo' %} coin-agenda__row--break{% elif linha.tipo == 'destaque' %} coin-agenda__row--featured{% endif %}">
+                                    <span class="coin-agenda__time">{{ linha.horario|time:"G\hi" }}</span>
+                                    {% for celula in linha.celulas %}
+                                    <div{% if linha.inteira and dia.agenda.colunas %} class="coin-agenda__span"{% endif %}>
+                                        {% for sessao in celula %}
+                                        <p class="coin-agenda__who">{{ sessao.titulo }}</p>
+                                        {% if sessao.descricao or sessao.sala %}<p class="coin-agenda__what">{{ sessao.descricao }}{% if sessao.descricao and sessao.sala %} · {% endif %}{{ sessao.sala }}</p>{% endif %}
+                                        {% endfor %}
+                                    </div>
+                                    {% endfor %}
+                                </div>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        {% else %}
+                        <p class="coin-empty">Agenda do dia em breve.</p>
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </div>
+        </section>
+        {% endif %}
+
+        <!-- ================= PALESTRANTES (azul com cartões amarelos) ================= -->
+        <section id="palestrantes" class="coin-section" data-theme="cobalt" data-field aria-labelledby="palestrantes-title">
+            <svg class="coin-waves coin-field" data-wave="f-spk" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true" focusable="false"></svg>
+            <header class="coin-band coin-band--center coin-reveal">
+                <div>
+                    <h2 id="palestrantes-title" class="coin-band__title">Palestrantes e convidados</h2>
+                    <p class="coin-band__sub">Especialistas da intersecção entre tecnologia e saúde</p>
+                </div>
+            </header>
+            <div class="coin-wrap" style="padding-top:0">
+                <div class="coin-speakers">
+                    {% for dia, lista_palestrantes in dias_evento.items %}
+                    {% for palestrante in lista_palestrantes %}
+                    <a href="#palestrante-{{ dia }}-{{ forloop.counter }}" class="coin-speaker coin-reveal" data-delay="{% cycle '0' '140' '280' %}">
+                        <p class="coin-speaker__when">Dia {{ dia|stringformat:"02d" }}</p>
+                        <h3 class="coin-speaker__name">{{ palestrante.nome }}</h3>
+                        <p class="coin-speaker__role">{{ palestrante.cargo }}</p>
+                        {% if palestrante.foto %}
+                        <img src="{{ palestrante.foto.url }}" alt="" width="180" height="180" loading="lazy" class="coin-speaker__photo">
+                        {% else %}
+                        <span class="coin-speaker__photo" aria-hidden="true">{{ palestrante.iniciais }}</span>
+                        {% endif %}
+                        <span class="coin-speaker__more" aria-hidden="true">Ver perfil<span class="coin-speaker__plus"><svg viewBox="0 0 14 14"><path d="M7 2v10M2 7h10" /></svg></span></span>
+                    </a>
+                    {% endfor %}
+                    {% empty %}
+                    <p class="coin-empty">Nenhum palestrante confirmado no momento.</p>
+                    {% endfor %}
+                </div>
             </div>
         </section>
 
-        <section id="cronograma" class="coin-section coin-schedule-section">
-            <p class="coin-section-kicker">Programação</p>
-            <h2 class="coin-section-title">Palestrantes</h2>
-            {% for dia, lista_palestrantes in dias_evento.items %}
-            <h3 class="coin-dia-title" data-aos="fade-right">Dia {{ dia }}</h3>
-            <div class="coin-speakers-grid">
-                {% for palestrante in lista_palestrantes %}
-                <a href="#palestrante-{{ dia }}-{{ forloop.counter }}" class="coin-speaker-card coin-click-card"
-                    data-aos="fade-up" data-aos-delay="{{ forloop.counter0 }}00">
-                    {% if palestrante.foto %}
-                    <img src="{{ palestrante.foto.url }}" alt="{{ palestrante.nome }}" class="coin-speaker-img">
-                    {% else %}
-                    <div class="coin-speaker-img"
-                        style="display: flex; align-items: center; justify-content: center; background: rgba(255,255,255,0.1); border-color: var(--coin-neon-blue);">
-                        <svg width="50" height="50" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2">
-                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-                            <circle cx="12" cy="7" r="4"></circle>
+        <!-- ================= INTERLÚDIO: os números do evento contam com a rolagem ================= -->
+        <section class="coin-interlude coin-interlude--numbers" data-theme="violet" data-field aria-label="A CognitoIn em números">
+            <svg class="coin-waves coin-field" data-wave="f-num" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true" focusable="false"></svg>
+            <ul class="coin-numbers" data-numbers>
+                {% if dias %}<li class="coin-number"><span class="coin-number__value" data-count="{{ dias|length }}">{{ dias|length }}</span><span class="coin-number__label">dia{{ dias|length|pluralize }} de evento</span></li>{% endif %}
+                {% if trilhas %}<li class="coin-number"><span class="coin-number__value" data-count="{{ trilhas|length }}">{{ trilhas|length }}</span><span class="coin-number__label">trilha{{ trilhas|length|pluralize }}</span></li>{% endif %}
+                {% if total_palestrantes %}<li class="coin-number"><span class="coin-number__value" data-count="{{ total_palestrantes }}">{{ total_palestrantes }}</span><span class="coin-number__label">palestrante{{ total_palestrantes|pluralize }} e convidados</span></li>{% endif %}
+                {% if edicao %}<li class="coin-number"><span class="coin-number__value" data-count="{{ edicao.numero }}" data-suffix="ª">{{ edicao.numero }}ª</span><span class="coin-number__label">edição</span></li>{% endif %}
+            </ul>
+        </section>
+
+        <!-- ================= AGRADECIMENTOS / PATROCINADORES (branco) ================= -->
+        <section id="agradecimentos" class="coin-section" data-theme="paper" data-field aria-labelledby="agradecimentos-title">
+            <svg class="coin-waves coin-field" data-wave="f-thx" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true" focusable="false"></svg>
+            <header class="coin-band coin-band--center coin-reveal">
+                <div>
+                    <h2 id="agradecimentos-title" class="coin-band__title">Agradecimentos</h2>
+                    <p class="coin-band__sub">Quem torna a CognitoIn possível</p>
+                </div>
+            </header>
+
+            {% if patrocinadores %}
+            <div class="coin-marquee coin-reveal">
+                <div class="coin-marquee__track">
+                    {% for patrocinador in patrocinadores %}
+                    <a href="#patrocinador-{{ forloop.counter }}" class="coin-sponsor">
+                        <img src="{{ patrocinador.logo.url }}" alt="" width="150" height="70" loading="lazy">
+                        <span>{{ patrocinador.nome }}</span>
+                    </a>
+                    {% endfor %}
+                    {% for patrocinador in patrocinadores %}
+                    <a href="#patrocinador-{{ forloop.counter }}" class="coin-sponsor" aria-hidden="true" tabindex="-1">
+                        <img src="{{ patrocinador.logo.url }}" alt="" width="150" height="70" loading="lazy">
+                        <span>{{ patrocinador.nome }}</span>
+                    </a>
+                    {% endfor %}
+                </div>
+            </div>
+            {% else %}
+            <p class="coin-empty" style="margin-top:40px">Nenhum patrocinador confirmado no momento.</p>
+            {% endif %}
+
+            {% with agradecimentos=edicao.agradecimentos.all %}{% if agradecimentos %}
+            <div class="coin-thanks">
+                {% for item in agradecimentos %}
+                <div class="coin-thanks__card coin-reveal" data-delay="{% cycle '0' '140' %}">
+                    <p class="coin-thanks__label">{{ item.titulo }}</p>
+                    <p class="coin-thanks__text">{{ item.texto }}</p>
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}{% endwith %}
+            {% if edicao.email_contato %}
+            <div class="coin-center">
+                <a href="mailto:{{ edicao.email_contato }}?subject=Interesse%20em%20Patroc%C3%ADnio%20CoIn" class="coin-btn coin-btn--cobalt">Seja um patrocinador</a>
+            </div>
+            {% endif %}
+        </section>
+
+        <!-- ================= HACKATHONS (azul neon) ================= -->
+        <section id="hackathons" class="coin-section" data-theme="ink" data-field aria-labelledby="hackathons-title">
+            <svg class="coin-waves coin-field" data-wave="f-hack" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true" focusable="false"></svg>
+            <header class="coin-band coin-reveal">
+                <div>
+                    <h2 id="hackathons-title" class="coin-band__title">Hackathons</h2>
+                    <p class="coin-band__sub">Experiência prática, do problema à solução</p>
+                </div>
+                <img src="{% static 'imgs/coin-logo-alpha.png' %}" alt="" width="394" height="186" class="coin-band__logo">
+            </header>
+            <div class="coin-wrap coin-tracks coin-tracks--fill">
+                {% for hackathon in hackathons %}
+                <a href="#hackathon-{{ forloop.counter }}" class="coin-track coin-hack{% if forloop.counter|divisibleby:2 %} coin-track--alt{% endif %} coin-reveal">
+                    {% if hackathon.image %}
+                    <img src="{{ hackathon.image.url }}" alt="" width="640" height="360" loading="lazy" class="coin-hack__img">
+                    {% endif %}
+                    <h3 class="coin-track__name">{{ hackathon.title }}</h3>
+                    <p class="coin-track__text">{{ hackathon.summary }}</p>
+                    <span class="coin-hack__more">Saiba mais →</span>
+                </a>
+                {% empty %}
+                <p class="coin-empty">Em breve, mais informações sobre os hackathons do evento.</p>
+                {% endfor %}
+            </div>
+        </section>
+
+        <!-- ================= COMUNIDADE (esfera amarela) ================= -->
+        <section id="comunidade" class="coin-community" data-theme="cobalt" data-field aria-labelledby="comunidade-title">
+            <div class="coin-orb-stage" aria-hidden="true">
+                <div class="coin-orb">
+                    <div class="coin-orb__move" data-fx="orb2">
+                        <svg viewBox="0 0 400 400" focusable="false">
+                            <defs>
+                                <radialGradient id="orbC-edge" cx="50%" cy="50%" r="50%">
+                                    <stop offset="0" stop-color="#000" stop-opacity="0" />
+                                    <stop offset="0.74" stop-color="#000" stop-opacity="0.14" />
+                                    <stop offset="0.94" stop-color="#000" stop-opacity="0.9" />
+                                    <stop offset="1" stop-color="#000" stop-opacity="0" />
+                                </radialGradient>
+                                <radialGradient id="orbC-core" cx="50%" cy="50%" r="50%">
+                                    <stop offset="0" stop-color="#fff" stop-opacity="0.3" />
+                                    <stop offset="0.86" stop-color="#fff" stop-opacity="0.3" />
+                                    <stop offset="1" stop-color="#fff" stop-opacity="0" />
+                                </radialGradient>
+                                <filter id="orbC-fe" x="0" y="0" width="400" height="400" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+                                    <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" seed="11" result="n" />
+                                    <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  1 0 0 0 0" result="na" />
+                                    <feComposite in="SourceAlpha" in2="na" operator="arithmetic" k1="0" k2="1" k3="0.6" k4="-0.3" result="mix" />
+                                    <feComponentTransfer in="mix" result="mask"><feFuncA type="discrete" tableValues="0 1" /></feComponentTransfer>
+                                    <feFlood flood-color="#f6df78" result="c" />
+                                    <feComposite in="c" in2="mask" operator="in" />
+                                </filter>
+                            </defs>
+                            <circle cx="200" cy="200" r="200" fill="url(#orbC-edge)" filter="url(#orbC-fe)" />
+                            <circle cx="200" cy="200" r="192" fill="url(#orbC-core)" />
                         </svg>
                     </div>
-                    {% endif %}
-                    <h3 class="coin-speaker-name">{{ palestrante.nome }}</h3>
-                    <p class="coin-speaker-role">{{ palestrante.cargo }}</p>
-                </a>
-                <div id="palestrante-{{ dia }}-{{ forloop.counter }}" class="coin-modal">
-                    <a href="#cronograma" class="coin-modal-backdrop" aria-label="Fechar"></a>
-                    <div class="coin-modal-card">
-                        <a href="#cronograma" class="coin-modal-close" aria-label="Fechar">×</a>
-                        {% if palestrante.foto %}
-                        <img src="{{ palestrante.foto.url }}" alt="{{ palestrante.nome }}" class="coin-modal-img">
-                        {% endif %}
-                        <p class="coin-modal-kicker">Palestrante · Dia {{ dia }}</p>
-                        <h3>{{ palestrante.nome }}</h3>
-                        <p>{{ palestrante.cargo }}</p>
-                        <p>{{ palestrante.description }}</p>
-                    </div>
                 </div>
-                {% empty %}
-                <p class="coin-empty">Palestrantes sendo confirmados para este dia.</p>
-                {% endfor %}
             </div>
-            {% empty %}
-            <p class="coin-empty">Nenhum palestrante confirmado no momento.</p>
-            {% endfor %}
-        </section>
-
-        <section id="patrocinadores" class="coin-section coin-sponsors-section" data-aos="fade-up">
-            <p class="coin-section-kicker">Ecossistema</p>
-            <h2 class="coin-section-title">Apoio e Patrocinadores</h2>
-
-            <div class="patrocinadores-grid">
-                {% for patrocinador in patrocinadores %}
-                <a href="#patrocinador-{{ forloop.counter }}" class="coin-sponsor-card coin-click-card">
-                    <img src="{{ patrocinador.logo.url }}" alt="{{ patrocinador.nome }}" class="patrocinador-logo">
-                    <span>{{ patrocinador.nome }}</span>
-                </a>
-                <div id="patrocinador-{{ forloop.counter }}" class="coin-modal">
-                    <a href="#patrocinadores" class="coin-modal-backdrop" aria-label="Fechar"></a>
-                    <div class="coin-modal-card">
-                        <a href="#patrocinadores" class="coin-modal-close" aria-label="Fechar">×</a>
-                        <img src="{{ patrocinador.logo.url }}" alt="{{ patrocinador.nome }}"
-                            class="coin-modal-img coin-modal-logo">
-                        <p class="coin-modal-kicker">Apoio e Patrocinadores</p>
-                        <h3>{{ patrocinador.nome }}</h3>
-                        {% if patrocinador.site_url %}
-                        <a href="{{ patrocinador.site_url }}" target="_blank" class="coin-modal-link">Visitar site</a>
-                        {% endif %}
-                    </div>
-                </div>
-                {% empty %}
-                <p class="coin-empty coin-empty-white">Nenhum patrocinador confirmado no momento.</p>
-                {% endfor %}
-            </div>
-
-            <a href="mailto:healthtechjr.einstein@gmail.com?subject=Interesse%20em%20Patrocínio%20CoIn&body=Olá,%20me%20interessei%20por%20vocês%20e%20queria%20ver%20a%20possibilidade%20de%20uma%20parceria%20de%20patrocínio%20para%20a%20CoIn." class="coin-cta coin-cta-outline">
-                Seja um Patrocinador
-            </a>
-        </section>
-
-        <section id="hackathons" class="coin-section coin-hackathon-section" data-aos="fade-up">
-            <p class="coin-section-kicker">Experiência prática</p>
-            <h2 class="coin-section-title">Hackathons</h2>
-            <div class="coin-hackathon-grid">
-                {% for hackathon in hackathons %}
-                <a href="#hackathon-{{ forloop.counter }}" class="coin-sponsor-card coin-click-card" data-aos="fade-up">
-                    {% if hackathon.image %}
-                    <img src="{{ hackathon.image.url }}" alt="{{ hackathon.title }}" class="coin-speaker-img">
-                    {% endif %}
-                    <h3 class="coin-speaker-name">{{ hackathon.title }}</h3>
-                    <p class="coin-speaker-role">{{ hackathon.summary }}</p>
-                </a>
-                <div id="hackathon-{{ forloop.counter }}" class="coin-modal">
-                    <a href="#hackathons" class="coin-modal-backdrop" aria-label="Fechar"></a>
-                    <div class="coin-modal-card">
-                        <a href="#hackathons" class="coin-modal-close" aria-label="Fechar">×</a>
-                        {% if hackathon.image %}
-                        <img src="{{ hackathon.image.url }}" alt="{{ hackathon.title }}" class="coin-modal-img">
-                        {% endif %}
-                        <p class="coin-modal-kicker">Hackathon</p>
-                        <h3>{{ hackathon.title }}</h3>
-                        <p>{{ hackathon.summary }}</p>
-                        {% if hackathon.link %}
-                        <a href="{{ hackathon.link }}" target="_blank" class="coin-modal-link">Saiba mais</a>
-                        {% endif %}
-                    </div>
-                </div>
-                {% empty %}
-                <p class="coin-empty coin-empty-white">Em breve, mais informações sobre os hackathons do evento.</p>
-                {% endfor %}
+            <div class="coin-community__content">
+                <img src="{% static 'imgs/cognito-wordmark-sol.png' %}" alt="CognitoIn" width="612" height="151" loading="lazy" class="coin-community__logo coin-reveal">
+                <h2 id="comunidade-title" class="coin-community__title coin-reveal" data-delay="140">Comunidade oficial</h2>
+                <p class="coin-kicker coin-reveal" data-delay="220" style="letter-spacing:.1em">Grupo da CognitoIn no WhatsApp</p>
+                {% if edicao.lista_comunidade %}
+                <ul class="coin-community__list coin-reveal" data-delay="300">
+                    {% for item in edicao.lista_comunidade %}<li>{{ item }}</li>{% endfor %}
+                </ul>
+                {% endif %}
+                {% if edicao.link_comunidade %}
+                <a href="{{ edicao.link_comunidade }}" target="_blank" rel="noopener noreferrer" class="coin-btn coin-btn--neon coin-reveal" data-delay="380">Entrar no grupo do WhatsApp</a>
+                {% else %}
+                <p class="coin-btn coin-btn--neon coin-btn--static coin-reveal" data-delay="380">Link do grupo em breve</p>
+                {% if edicao.instagram %}<p class="coin-community__alt coin-reveal" data-delay="440">Enquanto isso, acompanhe <a href="{{ edicao.instagram }}" target="_blank" rel="noopener noreferrer">{{ edicao.instagram_usuario }} no Instagram</a></p>{% endif %}
+                {% endif %}
             </div>
         </section>
-    </div>
 
-    <footer class="footer coin-footer">
-        <p>© 2026 Healthtech Júnior Einstein | CoIn</p>
-        <div class="social-links">
-            <a href="https://www.instagram.com/healthtechjr.einstein/" target="_blank"><img
-                    src="{% static 'imgs/instagram.svg' %}" alt="Instagram"></a>
-            <a href="https://www.linkedin.com/company/einsteincoding/" target="_blank"><img
-                    src="{% static 'imgs/linkedin.svg' %}" alt="LinkedIn"></a>
+        <!-- ================= REALIZAÇÃO + RODAPÉ (preto) ================= -->
+        <div class="coin-closing-zone" data-theme="ink" data-field>
+        <svg class="coin-waves coin-field" data-wave="f-close" viewBox="0 0 1000 1000" preserveAspectRatio="none" aria-hidden="true" focusable="false"></svg>
+        {% if edicao.realizacao or edicao.proximas_edicoes %}
+        <section{% if edicao.realizacao %} aria-labelledby="realizacao-title"{% else %} aria-label="Próximas edições"{% endif %}>
+            {% if edicao.realizacao %}
+            <header class="coin-band coin-band--center coin-reveal">
+                <div>
+                    <p class="coin-kicker" style="margin-bottom:6px">Uma realização</p>
+                    <h2 id="realizacao-title" class="coin-band__title">{{ edicao.realizacao }}</h2>
+                </div>
+            </header>
+            {% endif %}
+            {% if edicao.proximas_edicoes %}
+            <div class="coin-closing coin-reveal">
+                <p class="coin-kicker">Próximas edições</p>
+                {{ edicao.proximas_edicoes|linebreaks }}
+            </div>
+            {% endif %}
+        </section>
+        {% endif %}
+
+    <footer class="coin-footer">
+        <div>
+            <img src="{% static 'imgs/coin-logo-alpha.png' %}" alt="CoIn" width="394" height="186" loading="lazy" class="coin-footer__logo">
+            {% if edicao %}<p>{{ edicao.subtitulo }}. {{ edicao.tema }}.</p>{% endif %}
         </div>
-        <p>Email: healthtechjr.einstein@gmail.com</p>
+        <div>
+            <p class="coin-footer__label">Contato</p>
+            <ul>
+                {% if edicao.instagram %}<li><a href="{{ edicao.instagram }}" target="_blank" rel="noopener noreferrer">{{ edicao.instagram_usuario }} no Instagram</a></li>{% endif %}
+                {% if edicao.email_contato %}<li><a href="mailto:{{ edicao.email_contato }}">{{ edicao.email_contato }}</a></li>{% endif %}
+                <li><a href="{% url 'home' %}">Site da HealthTech Júnior Einstein</a></li>
+            </ul>
+        </div>
+        {% if locais %}
+        <div>
+            <p class="coin-footer__label">Local</p>
+            {% for item in locais %}
+            <p class="coin-footer__place">{% if item.local.link_mapa %}<a href="{{ item.local.link_mapa }}" target="_blank" rel="noopener noreferrer">{{ item.local.nome }}</a>{% else %}{{ item.local.nome }}{% endif %}{% if item.local.endereco %}<br>{{ item.local.endereco }}{% endif %}{% if item.quando %}<br>{{ item.quando }}{% endif %}</p>
+            {% endfor %}
+        </div>
+        {% endif %}
+        <div class="coin-footer__base">{% if edicao.realizacao %}<span>Uma realização {{ edicao.realizacao }}</span>{% endif %}<span>CognitoIn{% if edicao %} {{ edicao.ano }}{% endif %}</span></div>
     </footer>
+        </div>
+    </main>
 
-    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
-    <script>
-        AOS.init({ duration: 800, once: true });
-    </script>
+    <!-- ================= MODAIS ================= -->
+    {% for dia, lista_palestrantes in dias_evento.items %}
+    {% for palestrante in lista_palestrantes %}
+    <div id="palestrante-{{ dia }}-{{ forloop.counter }}" class="coin-modal" role="dialog" aria-modal="true" aria-label="{{ palestrante.nome }}">
+        <a href="#palestrantes" class="coin-modal__backdrop" aria-label="Fechar" tabindex="-1"></a>
+        <div class="coin-modal__card">
+            <a href="#palestrantes" class="coin-modal__close" aria-label="Fechar"><span aria-hidden="true">×</span></a>
+            {% if palestrante.foto %}
+            <img src="{{ palestrante.foto.url }}" alt="{{ palestrante.nome }}" width="170" height="170" loading="lazy" class="coin-modal__img">
+            {% endif %}
+            <p class="coin-modal__kicker">Palestrante · Dia {{ dia|stringformat:"02d" }}</p>
+            <h3 class="coin-modal__title">{{ palestrante.nome }}</h3>
+            <p class="coin-modal__role">{{ palestrante.cargo }}</p>
+            {% if palestrante.description %}<p class="coin-modal__text">{{ palestrante.description }}</p>{% endif %}
+        </div>
+    </div>
+    {% endfor %}
+    {% endfor %}
+
+    {% for patrocinador in patrocinadores %}
+    <div id="patrocinador-{{ forloop.counter }}" class="coin-modal" role="dialog" aria-modal="true" aria-label="{{ patrocinador.nome }}">
+        <a href="#agradecimentos" class="coin-modal__backdrop" aria-label="Fechar" tabindex="-1"></a>
+        <div class="coin-modal__card">
+            <a href="#agradecimentos" class="coin-modal__close" aria-label="Fechar"><span aria-hidden="true">×</span></a>
+            <img src="{{ patrocinador.logo.url }}" alt="{{ patrocinador.nome }}" width="170" height="170" loading="lazy" class="coin-modal__img coin-modal__img--logo">
+            <p class="coin-modal__kicker">Patrocinador</p>
+            <h3 class="coin-modal__title">{{ patrocinador.nome }}</h3>
+            {% if patrocinador.site_url %}
+            <a href="{{ patrocinador.site_url }}" target="_blank" rel="noopener noreferrer" class="coin-btn coin-btn--ink">Visitar site</a>
+            {% endif %}
+        </div>
+    </div>
+    {% endfor %}
+
+    {% for hackathon in hackathons %}
+    <div id="hackathon-{{ forloop.counter }}" class="coin-modal" role="dialog" aria-modal="true" aria-label="{{ hackathon.title }}">
+        <a href="#hackathons" class="coin-modal__backdrop" aria-label="Fechar" tabindex="-1"></a>
+        <div class="coin-modal__card">
+            <a href="#hackathons" class="coin-modal__close" aria-label="Fechar"><span aria-hidden="true">×</span></a>
+            {% if hackathon.image %}
+            <img src="{{ hackathon.image.url }}" alt="{{ hackathon.title }}" width="170" height="170" loading="lazy" class="coin-modal__img">
+            {% endif %}
+            <p class="coin-modal__kicker">Hackathon</p>
+            <h3 class="coin-modal__title">{{ hackathon.title }}</h3>
+            <p class="coin-modal__text">{{ hackathon.summary }}</p>
+            {% if hackathon.link %}
+            <a href="{{ hackathon.link }}" target="_blank" rel="noopener noreferrer" class="coin-btn coin-btn--ink">Inscrever-se</a>
+            {% endif %}
+        </div>
+    </div>
+    {% endfor %}
+
+    <script src="{% static 'js/coin.js' %}" defer></script>
 </body>
 
 </html>

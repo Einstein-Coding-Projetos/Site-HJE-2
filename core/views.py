@@ -1,5 +1,5 @@
 from django.shortcuts import render, get_object_or_404
-from .models import News, Project, CodigoSocialCard, HealthcareJuniorCard, Product, TeamMember, Eventos, CodigoSocialFoto, PalestranteCoin, PatrocinadorCoin, HackathonCoin
+from .models import News, Project, CodigoSocialCard, HealthcareJuniorCard, Product, TeamMember, Eventos, CodigoSocialFoto, PalestranteCoin, PatrocinadorCoin, HackathonCoin, EdicaoCoin
 from django.db.models import Q
 
 def home(request):
@@ -90,18 +90,109 @@ def codigo_social(request):
         "fotos": fotos
     })
 
+def _agenda_do_dia(dia, alt_trilha):
+    """Organiza as sessões de um dia em linhas por horário.
+
+    Se o dia tem sessões em duas ou mais trilhas, cada trilha vira uma coluna;
+    o que não tem trilha (abertura, coffee break) ocupa a linha inteira.
+    """
+    sessoes = list(dia.sessoes.all())
+    trilhas = []
+    for s in sessoes:
+        if s.trilha and s.trilha not in trilhas:
+            trilhas.append(s.trilha)
+    trilhas.sort(key=lambda t: (t.ordem, t.id))
+    colunas = trilhas if len(trilhas) > 1 else []
+
+    horarios = []
+    for s in sessoes:
+        if s.horario not in horarios:
+            horarios.append(s.horario)
+
+    linhas = []
+    for h in horarios:
+        do_horario = [s for s in sessoes if s.horario == h]
+        gerais = [s for s in do_horario if not colunas or s.trilha is None]
+        por_trilha = [s for s in do_horario if colunas and s.trilha is not None]
+        grupos = []
+        if gerais:
+            grupos.append({'inteira': True, 'celulas': [gerais], 'sessoes': gerais})
+        if por_trilha:
+            celulas = [[s for s in por_trilha if s.trilha_id == t.id] for t in colunas]
+            grupos.append({'inteira': False, 'celulas': celulas, 'sessoes': por_trilha})
+        for g in grupos:
+            tipos = {s.tipo for s in g['sessoes']}
+            g['tipo'] = 'intervalo' if 'intervalo' in tipos else 'destaque' if 'destaque' in tipos else 'normal'
+            g['horario'] = h
+            linhas.append(g)
+
+    return {
+        'colunas': [{'trilha': t, 'alt': alt_trilha.get(t.id, False)} for t in colunas],
+        'linhas': linhas,
+    }
+
+
+def _locais_do_rodape(dias):
+    """Cada local com os dias em que é usado: [(local, "Dias 01 e 02"), …]."""
+    locais = []
+    for d in dias:
+        if not d.local:
+            continue
+        for item in locais:
+            if item['local'].id == d.local.id:
+                item['numeros'].append(d.numero)
+                break
+        else:
+            locais.append({'local': d.local, 'numeros': [d.numero]})
+    for item in locais:
+        nums = [f"{n:02d}" for n in item['numeros']]
+        if len(nums) == len(dias):
+            item['quando'] = ''
+        elif len(nums) == 1:
+            item['quando'] = f"Dia {nums[0]}"
+        else:
+            item['quando'] = "Dias " + ", ".join(nums[:-1]) + " e " + nums[-1]
+    return locais
+
+
 def coin_view(request):
+    edicao = (EdicaoCoin.objects.filter(ativa=True)
+              .prefetch_related('objetivos', 'trilhas', 'agradecimentos',
+                                'dias__local', 'dias__sessoes__trilha')
+              .first())
+
     palestrantes = PalestranteCoin.objects.all().order_by('dia_apresentacao', 'ordem')
     dias_evento = {}
+    titulos = ('prof.', 'profa.', 'dr.', 'dra.')
     for p in palestrantes:
+        # Iniciais para o cartão quando não há foto ("Prof. Dr. Edson Amaro Jr." -> "EJ")
+        partes = [w for w in p.nome.split() if w.lower() not in titulos]
+        p.iniciais = (partes[0][0] + partes[-1][0]).upper() if partes else ''
         if p.dia_apresentacao not in dias_evento:
             dias_evento[p.dia_apresentacao] = []
         dias_evento[p.dia_apresentacao].append(p)
-        
+
+    trilhas, dias, locais = [], [], []
+    if edicao:
+        trilhas = list(edicao.trilhas.all())
+        # trilhas alternam entre violeta e azul, na ordem em que aparecem
+        alt_trilha = {t.id: i % 2 == 1 for i, t in enumerate(trilhas)}
+        for t in trilhas:
+            t.alt = alt_trilha[t.id]
+        dias = list(edicao.dias.all())
+        for i, d in enumerate(dias, start=1):
+            d.numero = i
+            d.agenda = _agenda_do_dia(d, alt_trilha)
+        locais = _locais_do_rodape(dias)
+
     context = {
+        'edicao': edicao,
+        'trilhas': trilhas,
+        'dias': dias,
+        'locais': locais,
         'dias_evento': dias_evento,
+        'total_palestrantes': len(palestrantes),
         'patrocinadores': PatrocinadorCoin.objects.all().order_by('ordem'),
         'hackathons': HackathonCoin.objects.filter(is_active=True).order_by('-created_at'),
-        'tema_oficial': 'O FUTURO DA SAÚDE É COOPERATIVO E INTELIGENTE'
     }
     return render(request, 'coin.html', context)
