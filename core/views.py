@@ -1,5 +1,5 @@
 from django.shortcuts import render, get_object_or_404
-from .models import News, Project, CodigoSocialCard, HealthcareJuniorCard, Product, TeamMember, Eventos, CodigoSocialFoto, PalestranteCoin, PatrocinadorCoin, HackathonCoin, EdicaoCoin, CargoGestao
+from .models import News, Project, CodigoSocialCard, HealthcareJuniorCard, Product, TeamMember, Eventos, CodigoSocialFoto, PalestranteCoin, PatrocinadorCoin, HackathonCoin, EdicaoCoin
 from django.db.models import Q
 
 def home(request):
@@ -73,17 +73,18 @@ def codigo_loja(request):
 
 
 def _organograma():
-    """Árvore de cargos ativos: [cargo com .filhos = [cargo com .filhos…], …].
-    Quem não tem superior ativo vai para o topo."""
-    cargos = list(CargoGestao.objects.filter(ativo=True).order_by('ordem', 'id'))
+    """Árvore do organograma a partir dos Team members marcados para ele:
+    [membro com .filhos = [membro com .filhos…], …]. Quem não responde a
+    ninguém marcado vai para o topo."""
+    cargos = list(TeamMember.objects.filter(in_org_chart=True).order_by('order', 'id'))
     ids = {c.id for c in cargos}
     for c in cargos:
         c.filhos = []
     por_id = {c.id: c for c in cargos}
     topo = []
     for c in cargos:
-        if c.superior_id in ids and c.superior_id != c.id:
-            por_id[c.superior_id].filhos.append(c)
+        if c.reports_to_id in ids and c.reports_to_id != c.id:
+            por_id[c.reports_to_id].filhos.append(c)
         else:
             topo.append(c)
     return topo

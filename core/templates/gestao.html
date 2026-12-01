@@ -136,27 +136,26 @@
         </div>
     </div>
 
-    <!-- ORGANOGRAMA -->
+    <!-- ORGANOGRAMA: vem dos Team members marcados como "Aparece no organograma" -->
+    {% if organograma %}
     <div data-aos="fade-up" style="margin-bottom: 48px;">
         <h2 style="font-family:'Teko',sans-serif; font-size:42px; font-weight:500; text-transform:uppercase; letter-spacing:1.5px; margin-bottom:36px; color:#fff; text-align:center;">Estrutura organizacional</h2>
         </br>
 
         <main class="gestao-page">
             <section class="gestao-container">
-                <!-- os cargos vêm do admin (Organograma da gestão); a árvore e as linhas
-                     se montam sozinhas a partir de quem responde a quem -->
+                <!-- a árvore e as linhas se montam sozinhas a partir de quem responde a quem -->
                 <section class="org-chart org-chart--tree" aria-label="Organograma Einstein Coding">
-                    {% if organograma %}
                     <ul class="org-tree">
                         {% for no in organograma %}
                         <li>{% include "gestao_org_no.html" with no=no %}</li>
                         {% endfor %}
                     </ul>
-                    {% endif %}
                 </section>
             </section>
         </main>
     </div>
+    {% endif %}
     <!-- /ORGANOGRAMA -->
 
     <!-- MEMBROS -->

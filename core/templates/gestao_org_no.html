@@ -1,14 +1,14 @@
 <div class="org-node">
     <div class="person">
-        {% if no.foto %}
-        <img class="avatar" src="{{ no.foto.url }}" alt="{{ no.nome }}">
+        {% if no.photo %}
+        <img class="avatar" src="{{ no.photo.url }}" alt="{{ no.name }}">
         {% else %}
-        <span class="avatar avatar--iniciais" aria-hidden="true">{{ no.iniciais }}</span>
+        <span class="avatar avatar--iniciais" aria-hidden="true">{{ no.initials }}</span>
         {% endif %}
         <div class="card">
-            <p class="name">{{ no.nome|default:"A definir" }}</p>
-            <p class="role">{{ no.cargo }}</p>
-            {% if no.telefone %}<p class="phone">{{ no.telefone }}</p>{% endif %}
+            <p class="name">{{ no.name }}</p>
+            <p class="role">{{ no.role }}</p>
+            {% if no.phone %}<p class="phone">{{ no.phone }}</p>{% endif %}
         </div>
     </div>
     {% if no.filhos %}

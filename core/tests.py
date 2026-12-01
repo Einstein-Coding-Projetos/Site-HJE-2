@@ -186,43 +186,53 @@ class AdminCoinTests(TestCase):
 
 
 class OrganogramaTests(TestCase):
-    """A migração 0029 cadastra a gestão nova; a página monta a árvore a partir dela."""
+    """O organograma da página Gestão sai dos Team members marcados para ele."""
 
-    def test_arvore_da_gestao_nova(self):
+    def setUp(self):
+        from .models import TeamMember
+        M = TeamMember.objects.create
+        self.pres = M(name='Pessoa Presidente', role='Presidente', in_org_chart=True, order=0)
+        self.mkt = M(name='Pessoa Marketing', role='Diretora de Marketing', in_org_chart=True, reports_to=self.pres, order=1)
+        self.proj = M(name='Pessoa Projetos', role='Diretora de Projetos', in_org_chart=True, reports_to=self.pres, order=2)
+        self.coord = M(name='Pessoa Coordenação', role='Coordenação Acadêmica', in_org_chart=True, reports_to=self.proj, order=3)
+        self.membro = M(name='Pessoa Membro', role='Membro', order=4)
+
+    def test_arvore(self):
         from .views import _organograma
         topo = _organograma()
-        self.assertEqual([c.nome for c in topo], ['Helena Carneiro'])
-        diretorias = topo[0].filhos
-        self.assertEqual([c.cargo for c in diretorias],
-                         ['Diretora de Marketing', 'Diretora de RH', 'Diretora Administrativa', 'Diretora de Projetos'])
-        self.assertEqual([c.cargo for c in diretorias[3].filhos], ['Coordenação Acadêmica'])
+        self.assertEqual([c.name for c in topo], ['Pessoa Presidente'])
+        self.assertEqual([c.role for c in topo[0].filhos], ['Diretora de Marketing', 'Diretora de Projetos'])
+        self.assertEqual([c.role for c in topo[0].filhos[1].filhos], ['Coordenação Acadêmica'])
 
     def test_pagina_gestao(self):
         html = self.client.get(reverse('gestao')).content.decode()
-        self.assertIn('Helena Carneiro', html)
-        self.assertIn('Joana Mascarenhas', html)
+        self.assertIn('org-tree', html)
         self.assertIn('Coordenação Acadêmica', html)
-        self.assertIn('A definir', html)
-        self.assertNotIn('VICE PRESIDENTE', html)
-        self.assertNotIn('CÓDIGO SOCIAL</p>', html)
+        self.assertIn('>PP<', html)                       # sem foto: iniciais
+        # o membro comum aparece no carrossel, mas não no organograma
+        arvore = html[html.index('org-tree'):html.index('/ORGANOGRAMA')]
+        self.assertNotIn('Pessoa Membro', arvore)
 
-    def test_cargo_inativo_some_e_subordinado_sobe(self):
-        from .models import CargoGestao
-        CargoGestao.objects.filter(cargo='Diretora de Projetos').update(ativo=False)
+    def test_sem_ninguem_marcado_o_organograma_some(self):
+        from .models import TeamMember
+        TeamMember.objects.update(in_org_chart=False)
         html = self.client.get(reverse('gestao')).content.decode()
-        self.assertNotIn('Joana Mascarenhas', html)
-        self.assertIn('Coordenação Acadêmica', html)
+        self.assertNotIn('org-tree', html)
+
+    def test_quem_sai_do_organograma_leva_o_subordinado_para_o_topo(self):
+        self.proj.in_org_chart = False
+        self.proj.save()
+        from .views import _organograma
+        self.assertEqual([c.role for c in _organograma()], ['Presidente', 'Coordenação Acadêmica'])
 
     def test_nao_pode_responder_a_subordinado(self):
         from django.core.exceptions import ValidationError
-        from .models import CargoGestao
-        pres = CargoGestao.objects.get(cargo='Presidente')
-        pres.superior = CargoGestao.objects.get(cargo='Coordenação Acadêmica')
+        self.pres.reports_to = self.coord
         with self.assertRaises(ValidationError):
-            pres.full_clean()
+            self.pres.full_clean()
 
-    def test_admin_do_organograma_abre(self):
+    def test_admin_dos_membros_abre(self):
         user = get_user_model().objects.create_superuser('adm', 'adm@example.com', 'x')
         self.client.force_login(user)
-        self.assertEqual(self.client.get(reverse('admin:core_cargogestao_changelist')).status_code, 200)
-        self.assertEqual(self.client.get(reverse('admin:core_cargogestao_add')).status_code, 200)
+        self.assertEqual(self.client.get(reverse('admin:core_teammember_changelist')).status_code, 200)
+        self.assertEqual(self.client.get(reverse('admin:core_teammember_change', args=[self.coord.pk])).status_code, 200)

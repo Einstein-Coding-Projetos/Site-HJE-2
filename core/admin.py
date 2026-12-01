@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import PalestranteCoin, PatrocinadorCoin, HackathonCoin, CargoGestao
+from .models import PalestranteCoin, PatrocinadorCoin, HackathonCoin
 from .models import EdicaoCoin, ObjetivoCoin, TrilhaCoin, LocalCoin, DiaCoin, SessaoCoin, AgradecimentoCoin
 from .models import News, Project, CodigoSocialCard, HealthcareJuniorCard, Product, TeamMember, Eventos, CodigoSocialFoto
 from django import forms
@@ -34,18 +34,22 @@ class ProductAdmin(admin.ModelAdmin):
     list_filter = ('is_active',)
     search_fields = ('title', 'description')
 
-@admin.register(CargoGestao)
-class CargoGestaoAdmin(admin.ModelAdmin):
-    list_display = ('cargo', 'nome', 'superior', 'ordem', 'ativo')
-    list_editable = ('ordem', 'ativo')
-    list_filter = ('ativo',)
-    fields = ('cargo', 'nome', 'telefone', 'foto', 'superior', 'ordem', 'ativo')
-
-
 @admin.register(TeamMember)
 class TeamMemberAdmin(admin.ModelAdmin):
-    list_display = ('name', 'role', 'order');
-    ordering = ('order',);
+    list_display = ('name', 'role', 'order', 'in_org_chart', 'reports_to')
+    list_editable = ('order', 'in_org_chart')
+    list_filter = ('in_org_chart',)
+    search_fields = ('name', 'role')
+    ordering = ('order',)
+    fieldsets = (
+        (None, {'fields': ('name', 'role', 'photo', 'linkedin', 'github', 'order')}),
+        ('Organograma da página Gestão', {
+            'fields': ('in_org_chart', 'reports_to', 'phone'),
+            'description': 'Marque "Aparece no organograma" para a diretoria. Em "Responde a", '
+                           'escolha o superior (ex.: diretores respondem à presidência; a '
+                           'coordenação acadêmica responde à diretoria de projetos).',
+        }),
+    )
     
 class EventoAdminForm(forms.ModelForm):
     class Meta:
